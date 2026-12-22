@@ -40,7 +40,7 @@ jobs:
       - name: Build installer
         run: >-
           npx electron-builder --win nsis --${{ matrix.arch }} --publish never
-          --config.artifactName=DETAIL-Plus-${{ matrix.label }}-${{ matrix.arch }}-${version}.${ext}
+          '--config.artifactName=DETAIL-Plus-${{ matrix.label }}-${{ matrix.arch }}-${version}.${ext}'
       - uses: actions/upload-artifact@v4
         with:
           name: DETAIL-Plus-${{ matrix.label }}-${{ matrix.arch }}
