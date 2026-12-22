@@ -1,0 +1,4 @@
+{"name":"detail-plus","productName":"DETAIL Plus","version":"1.0.0","description":"DETAIL Plus CRM","author":"DETAIL Plus","main":"main.js",
+"scripts":{"dist":"electron-builder --win --publish never"},
+"devDependencies":{"electron":"22.3.27","electron-builder":"24.13.3"},
+"build":{"appId":"ru.detailplus.app","files":["main.js","app/**"],"win":{"icon":"build/icon.png","target":[{"target":"nsis","arch":["ia32","x64"]}]}}}
