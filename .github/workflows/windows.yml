@@ -1,37 +1,62 @@
 name: Build DETAIL Plus for Windows
+
 on:
   push:
     branches: [main]
     tags: ["v*"]
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   build:
+    name: Build ${{ matrix.label }} (${{ matrix.arch }})
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Legacy-Windows-7
+            electron: 22.3.27
+            arch: ia32
+          - label: Legacy-Windows-7
+            electron: 22.3.27
+            arch: x64
+          - label: Modern-Windows-10-11
+            electron: 45.8.2
+            arch: x64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install dependencies
+      - name: Install project dependencies
         run: npm install --no-audit --no-fund
+      - name: Select Electron runtime
+        run: npm install --no-save --no-package-lock electron@${{ matrix.electron }}
       - name: Build installer
-        run: npm run dist
+        run: >-
+          npx electron-builder --win nsis --${{ matrix.arch }} --publish never
+          --config.artifactName=DETAIL-Plus-${{ matrix.label }}-${{ matrix.arch }}-${version}.${ext}
       - uses: actions/upload-artifact@v4
         with:
-          name: DETAIL-Plus-Windows
-          path: |
-            dist/*.exe
-            dist/*.blockmap
-            dist/latest.yml
+          name: DETAIL-Plus-${{ matrix.label }}-${{ matrix.arch }}
+          path: dist/*.exe
           if-no-files-found: error
           retention-days: 30
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: DETAIL-Plus-*
+          path: release
+          merge-multiple: true
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            dist/*.exe
-            dist/*.blockmap
-            dist/latest.yml
+          files: release/*.exe
